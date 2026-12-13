@@ -16,7 +16,7 @@ class PriceController extends AbstractController
         return $this->json([
             'price'=>$amount,
             'withTax'=>$this->priceCalculator->withTax($amount),
-            'withDiscount'=>$this->priceCalculator->withDiscount($amount,10)
+            'withDiscount'=>$this->priceCalculator->withDiscount($amount,70)
         ]);
     }
 
