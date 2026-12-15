@@ -27,9 +27,6 @@ class Category
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    /**
-     * @var Collection<int, Product>
-     */
     #[ORM\OneToMany(targetEntity: Product::class, mappedBy: 'category')]
     private Collection $products;
 
@@ -37,6 +34,7 @@ class Category
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->products = new ArrayCollection();
+
     }
 
     public function getId(): ?int
