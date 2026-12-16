@@ -34,7 +34,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
+    #[ORM\OneToOne(mappedBy: 'user')] // the entity that does not hold the FK.
     private ?Cart $cart = null;
 
     public function __construct()
@@ -44,8 +44,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getUserIdentifier(): string
     {
-    return (string) $this->email;
+        return (string) $this->email;
     }
+    
     public function getId(): ?int
     {
         return $this->id;
@@ -89,10 +90,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function getRoles(): array
     {
-    $roles = $this->roles;
-    $roles[] = 'ROLE_USER';
+        $roles = $this->roles;
+        $roles[] = 'ROLE_USER';
 
-    return array_values(array_unique($roles));
+        return array_values(array_unique($roles));
     }
 
     public function setRoles(array $roles): static
@@ -107,7 +108,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->createdAt;
     }
 
-    public function getUser(): ?Cart
+    public function getCart(): ?Cart
     {
         return $this->cart;
     }
