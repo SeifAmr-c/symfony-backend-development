@@ -6,6 +6,8 @@ use App\Repository\CartRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CartRepository::class)]
+#[ORM\Table(name: 'carts')]
+#[ORM\HasLifecycleCallbacks]
 class Cart
 {
     #[ORM\Id]
@@ -13,7 +15,7 @@ class Cart
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\OneToOne(inversedBy: 'cart')] // the owning side -> the entity that holds the FK
+    #[ORM\OneToOne(inversedBy: 'cart')]
     #[ORM\JoinColumn(nullable: false,onDelete: 'CASCADE')]
     private ?User $user = null;
 
@@ -51,22 +53,15 @@ class Cart
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    #[ORM\PreUpdate]
+    public function touch(): void
     {
-        $this->createdAt = $createdAt;
-
-        return $this;
+        $this->updatedAt = new \DateTimeImmutable();
     }
-
+    
     public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(?\DateTimeImmutable $updatedAt): static
-    {
-        $this->updatedAt = $updatedAt;
-
-        return $this;
-    }
 }
