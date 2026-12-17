@@ -27,7 +27,7 @@ class Cart
     #[ORM\Column]
     private ?\DateTimeImmutable $updatedAt = null;
 
-    #[ORM\OneToMany(targetEntity: CartItems::class, mappedBy: 'cart', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: CartItem::class, mappedBy: 'cart', orphanRemoval: true)]
     private Collection $cartItems;
 
     public function __construct()
@@ -75,17 +75,18 @@ class Cart
         return $this->cartItems;
     }
 
-    public function addCartItem(CartItems $cartItem): static
+    public function addCartItem(CartItem $cartItem): static
     {
         if (!$this->cartItems->contains($cartItem)) {
             $this->cartItems->add($cartItem);
             $cartItem->setCart($this);
         }
-
+        
+        $this->touch();
         return $this;
     }
 
-    public function removeCartItem(CartItems $cartItem): static
+    public function removeCartItem(CartItem $cartItem): static
     {
         if ($this->cartItems->removeElement($cartItem)) {
             // set the owning side to null (unless already changed)
@@ -94,6 +95,7 @@ class Cart
             }
         }
 
+        $this->touch();
         return $this;
     }
 
