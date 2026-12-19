@@ -10,6 +10,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'This email is already registered.')]
@@ -22,9 +23,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Please enter your full name.')]
     private ?string $fullName = null;
 
     #[ORM\Column(length: 180,unique: true)]
+    #[Assert\NotBlank(message: 'Please enter your email.')]
+    #[Assert\Email(message: 'Please enter a valid email.')]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]
@@ -131,7 +135,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-    
+
     public function getOrders(): Collection
     {
         return $this->orders;
