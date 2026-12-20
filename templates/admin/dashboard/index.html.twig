@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration{% endblock %}
+
+{% block body %}
+    <h1>Administration</h1>
+    <p>Logged in as {{ app.user.email }}</p>
+
+    <ul>
+        <li>Categories (Milestone 3)</li>
+        <li>Products (Milestone 3)</li>
+        <li>Orders (Milestone 7)</li>
+    </ul>
+
+    <a href="{{ path('app_home') }}">Back to store</a>
+{% endblock %}
