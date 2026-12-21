@@ -3,42 +3,60 @@
 namespace App\Controller;
 
 use App\Entity\User;
-use App\Form\RegistrationFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 class RegistrationController extends AbstractController
 {
-    #[Route('/register', name: 'app_register')]
-    public function register(Request $request, UserPasswordHasherInterface $userPasswordHasher, Security $security, EntityManagerInterface $entityManager): Response
-    {
+    #[Route('/api/register', name: 'api_register', methods: ['POST'])]
+    public function register(
+        Request $request,
+        UserPasswordHasherInterface $hasher,
+        EntityManagerInterface $em,
+        ValidatorInterface $validator,
+    ): JsonResponse {
+        $data = $request->toArray();
+
         $user = new User();
-        $form = $this->createForm(RegistrationFormType::class, $user);
-        $form->handleRequest($request);
+        $user->setFullName($data['fullName'] ?? '');
+        $user->setEmail($data['email'] ?? '');
+        $plainPassword = $data['password'] ?? '';
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
+        $errors = [];
 
-            // encode the plain password
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-
-            $entityManager->persist($user);
-            $entityManager->flush();
-
-            // do anything else you need here, like send an email
-
-            return $security->login($user, 'form_login', 'main');
+        // 1. Validate the User entity (NotBlank, Email, UniqueEntity)
+        foreach ($validator->validate($user) as $violation) {
+            $errors[$violation->getPropertyPath()][] = $violation->getMessage();
         }
 
-        return $this->render('registration/register.html.twig', [
-            'registrationForm' => $form,
+        // 2. Validate the plain password (it's not a User property)
+        $passwordViolations = $validator->validate($plainPassword, [
+            new Assert\NotBlank(message: 'Please enter a password.'),
+            new Assert\Length(min: 6, minMessage: 'Password must be at least {{ limit }} characters.'),
         ]);
+        foreach ($passwordViolations as $violation) {
+            $errors['password'][] = $violation->getMessage();
+        }
+
+        if ($errors) {
+            return $this->json(['errors' => $errors], 422);
+        }
+
+        $user->setPassword($hasher->hashPassword($user, $plainPassword));
+        $em->persist($user);
+        $em->flush();
+
+        return $this->json([
+            'id' => $user->getId(),
+            'fullName' => $user->getFullName(),
+            'email' => $user->getEmail(),
+            'roles' => $user->getRoles(),
+        ], 201);
     }
 }
