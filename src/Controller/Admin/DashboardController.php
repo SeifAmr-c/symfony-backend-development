@@ -1,3 +1,9 @@
+<?php
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+
 #[Route('/administration', name: 'admin_')]
 #[IsGranted('ROLE_ADMIN')]
 class DashboardController extends AbstractController
