@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use App\Repository\CartItemsRepository;
+use App\Repository\CartItemRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: CartItemsRepository::class)]
-#[ORM\Table(name: 'cartItems')]
+#[ORM\Entity(repositoryClass: CartItemRepository::class)]
+#[ORM\Table(name: 'cart_items')]
 #[ORM\UniqueConstraint(name: 'uniq_cart_product', columns: ['cart_id', 'product_id'])]
 
 class CartItem

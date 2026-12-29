@@ -12,8 +12,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Table(name: 'product')]
-
+#[ORM\Table(name: 'products')]
 class Product
 {
     #[ORM\Id]
