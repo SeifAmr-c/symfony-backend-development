@@ -12,27 +12,30 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Table(name: 'orders')]
 class Order
 {
+    public const STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'cancelled'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['order:read'])]
+    #[Groups(['order:list', 'order:read'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'orders')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['order:admin'])]
     private ?User $user = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    #[Groups(['order:read'])]
+    #[Groups(['order:list', 'order:read'])]
 
     private ?string $totalAmount = null;
 
     #[ORM\Column(length: 50)]
-    #[Groups(['order:read'])]
+    #[Groups(['order:list', 'order:read'])]
     private ?string $status = null;
 
     #[ORM\Column]
-    #[Groups(['order:read'])]
+    #[Groups(['order:list', 'order:read'])]
 
     private ?\DateTimeImmutable $createdAt = null;
 

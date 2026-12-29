@@ -11,6 +11,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[UniqueEntity(fields: ['email'], message: 'This email is already registered.')]
@@ -20,15 +21,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['order:admin'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank(message: 'Please enter your full name.')]
+    #[Groups(['order:admin'])]
     private ?string $fullName = null;
 
     #[ORM\Column(length: 180,unique: true)]
     #[Assert\NotBlank(message: 'Please enter your email.')]
     #[Assert\Email(message: 'Please enter a valid email.')]
+    #[Groups(['order:admin'])]
     private ?string $email = null;
 
     #[ORM\Column(length: 255)]

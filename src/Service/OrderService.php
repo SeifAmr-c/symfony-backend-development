@@ -74,4 +74,28 @@ class OrderService
             return $order;
         });
     }
+
+    public function changeStatus(Order $order, string $status): void
+    {
+        $this->em->wrapInTransaction(function () use ($order, $status): void {
+            $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
+
+            if (in_array($order->getStatus(), ['shipped', 'cancelled'], true)) {
+                throw new \DomainException("This order is already {$order->getStatus()}.");
+            }
+
+            if ($status === 'cancelled') {
+                $items = $order->getOrderItems()->filter(fn (OrderItem $i) => $i->getProduct() !== null)->toArray();
+                usort($items, fn ($a, $b) => $a->getProduct()->getId() <=> $b->getProduct()->getId());
+
+                foreach ($items as $item) {
+                    $this->em->refresh($item->getProduct(), LockMode::PESSIMISTIC_WRITE);
+                    $this->stock->adjust($item->getProduct(), $item->getQuantity());
+                }
+            }
+
+            $order->setStatus($status);
+        });
+    }
+
 }
