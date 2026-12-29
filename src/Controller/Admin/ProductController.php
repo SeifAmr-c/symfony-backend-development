@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Service\StockManagementService;
 
 #[Route('/administration/products', name: 'admin_product_')]
 #[IsGranted('ROLE_ADMIN')]
@@ -79,6 +80,26 @@ class ProductController extends AbstractController
 
         if ($errors = $this->getErrors($product)) {
             return $this->json(['errors' => $errors], 422);
+        }
+
+        $this->em->flush();
+
+        return $this->productJson($product);
+    }
+    
+    #[Route('/{id}/stock', name: 'stock', methods: ['PATCH'], requirements: ['id' => '\d+'])]
+    public function stock(Product $product, Request $request, StockManagementService $stock): JsonResponse
+    {
+        $change = $request->toArray()['change'] ?? null;
+
+        if (!is_int($change) || $change === 0) {
+            return $this->json(['errors' => ['change' => ['Send a whole number like 5 or -3.']]], 422);
+        }
+
+        try {
+            $stock->adjust($product, $change);
+        } catch (\DomainException $e) {
+            return $this->json(['error' => $e->getMessage()], 409);
         }
 
         $this->em->flush();
