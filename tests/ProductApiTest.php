@@ -4,10 +4,25 @@ namespace App\Tests;
 
 use App\Entity\User;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use App\Entity\Product;
+use App\Service\ProductService;
 
 class ProductApiTest extends ApiTestCase
 {
     private const URL = '/administration/products';
+
+    public function testStockChangeUsesTheLatestStock(): void
+    {
+        $id = $this->createProduct('Keyboard', '750.00', 10);
+        $product = $this->em()->find(Product::class, $id);   // the admin reads 10
+
+        // A checkout takes 2 in the meantime
+        $this->em()->getConnection()->executeStatement('UPDATE products SET stock_quantity = 8 WHERE id = ?', [$id]);
+
+        static::getContainer()->get(ProductService::class)->changeStock($product, 5);
+
+        self::assertEquals(13, $this->value('SELECT stock_quantity FROM products WHERE id = ?', [$id]));
+    }
 
     public function testBusinessErrorsKeepTheirFormat(): void
     {

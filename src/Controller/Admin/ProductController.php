@@ -65,22 +65,16 @@ class ProductController extends AbstractController
     }
 
     #[Route('/{id}/stock', name: 'stock', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-public function stock(
-    Product $product,
-    #[MapRequestPayload(acceptFormat: 'json')] StockChangeInput $input,
-    StockManagementService $stock,
-    EntityManagerInterface $em,
-): JsonResponse {
-    try {
-        $stock->adjust($product, $input->change);
-    } catch (\DomainException $e) {
-        return $this->json(['error' => $e->getMessage()], 409);
+    public function stock(Product $product, #[MapRequestPayload(acceptFormat: 'json')] StockChangeInput $input): JsonResponse
+    {
+        try {
+            $this->productService->changeStock($product, $input->change);
+        } catch (\DomainException $e) {
+            return $this->json(['error' => $e->getMessage()], 409);
+        }
+
+        return $this->productJson($product);
     }
-
-    $em->flush();
-
-    return $this->productJson($product);
-}
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(Product $product): Response

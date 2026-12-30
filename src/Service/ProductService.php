@@ -9,14 +9,24 @@ use App\Repository\CategoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
-
+use Doctrine\DBAL\LockMode;
 class ProductService
 {
     public function __construct(
         private EntityManagerInterface $em,
         private ValidatorInterface $validator,
         private CategoryRepository $categories,
+        private StockManagementService $stock,
     ) {}
+
+    public function changeStock(Product $product, int $change): void
+    {
+        $this->em->wrapInTransaction(function () use ($product, $change): void {
+            $this->em->refresh($product, LockMode::PESSIMISTIC_WRITE);
+
+            $this->stock->adjust($product, $change);
+        });
+    }
 
     public function create(CreateProductInput $input): Product
     {
