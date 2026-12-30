@@ -82,4 +82,21 @@ abstract class ApiTestCase extends WebTestCase
     {
         return $this->em()->getConnection()->fetchOne($sql, $params);
     }
+
+    protected function createAdmin(): User
+    {
+        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
+
+        $admin = new User();
+        $admin->setFullName('Admin');
+        $admin->setEmail('admin@test.com');
+        $admin->setRoles(['ROLE_ADMIN']);
+        $admin->setPassword($hasher->hashPassword($admin, 'secret123'));
+
+        $this->em()->persist($admin);
+        $this->em()->flush();
+        $this->em()->clear();
+
+        return $admin;
+    }
 }

@@ -25,6 +25,7 @@ class Category
     #[ORM\Column(length: 150)]
     #[Assert\NotBlank(message: 'Category name is required.')]
     #[Groups(['category:read', 'product:read'])]
+    #[Assert\Length(max: 150)]   
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

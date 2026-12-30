@@ -82,20 +82,5 @@ class ProductApiTest extends ApiTestCase
         self::assertEquals(0, $this->value('SELECT is_active FROM products WHERE id = ?', [$id]));
     }
 
-    private function createAdmin(): User
-    {
-        $hasher = static::getContainer()->get(UserPasswordHasherInterface::class);
-
-        $admin = new User();
-        $admin->setFullName('Admin');
-        $admin->setEmail('admin@test.com');
-        $admin->setRoles(['ROLE_ADMIN']);
-        $admin->setPassword($hasher->hashPassword($admin, 'secret123'));
-
-        $this->em()->persist($admin);
-        $this->em()->flush();
-        $this->em()->clear();
-
-        return $admin;
-    }
+    
 }
