@@ -82,5 +82,15 @@ class ProductApiTest extends ApiTestCase
         self::assertEquals(0, $this->value('SELECT is_active FROM products WHERE id = ?', [$id]));
     }
 
-    
+    public function testTextIsNotAcceptedForIsActive(): void
+{
+    $id = $this->createProduct('Keyboard', '750.00', 10);
+    $this->client->loginUser($this->createAdmin());
+
+    $data = $this->send('PATCH', self::URL . "/$id", ['isActive' => 'false']);
+
+    self::assertResponseStatusCodeSame(422);
+    self::assertArrayHasKey('isActive', $data['errors']);
+}
+
 }
