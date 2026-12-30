@@ -119,4 +119,14 @@ class ShopTest extends ApiTestCase
 
         self::assertResponseStatusCodeSame(403);
     }
+
+    public function testCartRejectsWrongTypes(): void
+{
+    $this->client->loginUser($this->createUser('ali@test.com'));
+
+    $data = $this->send('POST', '/api/cart/items', ['productId' => [7, 8]]);
+
+    self::assertResponseStatusCodeSame(422);
+    self::assertArrayHasKey('productId', $data['errors']);
+}
 }

@@ -7,68 +7,63 @@ use App\Repository\ProductRepository;
 use App\Service\CartService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-
+use App\Dto\AddCartItemInput;
+use App\Dto\UpdateCartItemInput;
+use App\Service\CartSummary;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 #[Route('/api/cart', name: 'cart_')]
 #[IsGranted('ROLE_USER')]
 class CartController extends AbstractController
 {
-    public function __construct(private CartService $cart) {}
+    public function __construct(private CartService $cart, private CartSummary $cartSummary) {}
 
     #[Route('', name: 'show', methods: ['GET'])]
     public function show(#[CurrentUser] User $user): JsonResponse
     {
-        return $this->json($this->cart->summary($user));
+        return $this->cartJson($user);
     }
 
     #[Route('/items', name: 'add', methods: ['POST'])]
-    public function add(#[CurrentUser] User $user, Request $request, ProductRepository $products): JsonResponse
-    {
-        $data = $request->toArray();
-        $quantity = $data['quantity'] ?? 1;
-
-        if (!is_int($quantity) || $quantity < 1) {
-            return $this->invalidQuantity();
-        }
-
-        $product = $products->find((int) ($data['productId'] ?? 0));
+    public function add(
+        #[CurrentUser] User $user,
+        #[MapRequestPayload(acceptFormat: 'json')] AddCartItemInput $input,
+        ProductRepository $products,
+    ): JsonResponse {
+        $product = $products->find($input->productId);
         if (!$product) {
             return $this->json(['error' => 'Product not found.'], 404);
         }
 
         try {
-            $this->cart->add($user, $product, $quantity);
+            $this->cart->add($user, $product, $input->quantity);
         } catch (\DomainException $e) {
             return $this->json(['error' => $e->getMessage()], 409);
         }
 
-        return $this->json($this->cart->summary($user), 201);
+        return $this->cartJson($user, 201);
     }
 
     #[Route('/items/{id}', name: 'update', methods: ['PATCH'], requirements: ['id' => '\d+'])]
-    public function update(int $id, #[CurrentUser] User $user, Request $request): JsonResponse
-    {
-        $quantity = $request->toArray()['quantity'] ?? null;
-
-        if (!is_int($quantity) || $quantity < 1) {
-            return $this->invalidQuantity();
-        }
-
+    public function update(
+        int $id,
+        #[CurrentUser] User $user,
+        #[MapRequestPayload(acceptFormat: 'json')] UpdateCartItemInput $input,
+    ): JsonResponse {
         $item = $this->cart->findItem($user, $id);
         if (!$item) {
             return $this->json(['error' => 'Cart item not found.'], 404);
         }
 
         try {
-            $this->cart->update($item, $quantity);
+            $this->cart->update($item, $input->quantity);
         } catch (\DomainException $e) {
             return $this->json(['error' => $e->getMessage()], 409);
         }
 
-        return $this->json($this->cart->summary($user));
+        return $this->cartJson($user);
     }
 
     #[Route('/items/{id}', name: 'remove', methods: ['DELETE'], requirements: ['id' => '\d+'])]
@@ -81,11 +76,11 @@ class CartController extends AbstractController
 
         $this->cart->remove($user, $item);
 
-        return $this->json($this->cart->summary($user));
+        return $this->cartJson($user);
     }
 
-    private function invalidQuantity(): JsonResponse
+    private function cartJson(User $user, int $status = 200): JsonResponse
     {
-        return $this->json(['errors' => ['quantity' => ['Quantity must be a whole number, 1 or more.']]], 422);
+        return $this->json($this->cartSummary->summarize($this->cart->getCart($user)), $status);
     }
 }

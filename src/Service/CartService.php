@@ -78,29 +78,6 @@ class CartService
         return null;
     }
 
-    public function summary(User $user): array
-    {
-        $items = [];
-        $total = '0.00';
-
-        foreach ($this->getCart($user)->getCartItems() as $item) {
-            $product = $item->getProduct();
-            $subtotal = bcmul($product->getPrice(), (string) $item->getQuantity(), 2);
-            $total = bcadd($total, $subtotal, 2);
-
-            $items[] = [
-                'id' => $item->getId(),
-                'productId' => $product->getId(),
-                'name' => $product->getName(),
-                'unitPrice' => $product->getPrice(),
-                'quantity' => $item->getQuantity(),
-                'subtotal' => $subtotal,
-            ];
-        }
-
-        return ['items' => $items, 'total' => $total];
-    }
-
     private function checkAvailable(Product $product, int $quantity): void
     {
         if (!$product->isActive()) {
