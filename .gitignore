@@ -20,4 +20,4 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
-/.SRP_REVIEW.md
+/SRP_REVIEW.md
